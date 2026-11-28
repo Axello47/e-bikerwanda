@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EbikeCare · Kigali fleet</title>
+  <meta name="description" content="EbikeCare: live map, maintenance and battery health for a Kigali e-moto cooperative.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315141c'/%3E%3Cpath d='M18 5 9 18h6l-1 9 9-13h-6z' fill='%23a99cf2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="https://unpkg.com/lenis@1.3.4/dist/lenis.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body data-good="95" data-watch="92">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z"/><path d="M9 4v13M15 6.5v13"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+      <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <nav class="rail" aria-label="Main">
+      <div class="brand" title="EbikeCare">
+        <svg class="ico"><use href="#i-bolt"/></svg>
+      </div>
+      <button class="nav-btn" data-view="map" aria-current="page"><svg class="ico"><use href="#i-map"/></svg><span>Map</span></button>
+      <button class="nav-btn" data-view="fleet"><svg class="ico"><use href="#i-list"/></svg><span>Fleet</span></button>
+      <button class="nav-btn" data-view="analytics"><svg class="ico"><use href="#i-chart"/></svg><span>Analytics</span></button>
+      <button class="nav-btn" data-view="activity"><svg class="ico"><use href="#i-pulse"/></svg><span>Activity</span></button>
+      <div class="rail-foot" title="Data comes live from Oracle PDB ax_pdb_29273">
+        <svg class="ico"><use href="#i-db"/></svg><span id="db-state">Oracle</span>
+      </div>
+    </nav>
+
+    <main class="stage">
+      <!-- MAP -->
+      <section class="view view-map" id="view-map" aria-label="Fleet map">
+        <div id="map" class="map" role="application" aria-label="Map of Kigali with e-bikes"></div>
+
+        <header class="toolbar glass">
+          <div class="title-block">
+            <h1>Kigali fleet</h1>
+            <p class="sub" id="map-sub">Loading bikes…</p>
+          </div>
+          <label class="search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input id="search" type="search" placeholder="Find a plate" autocomplete="off" aria-label="Find a bike by plate">
+          </label>
+          <div class="seg" id="coop-filter" role="group" aria-label="Cooperative"></div>
+          <button class="btn-icon" id="live-toggle" aria-pressed="true" title="Pause moving bikes">
+            <svg class="ico"><use href="#i-pause"/></svg><span>Live</span>
+          </button>
+        </header>
+
+        <aside class="legend glass" aria-label="Battery health and service">
+          <p class="legend-head">Battery health <span class="muted">state of health</span></p>
+          <ul class="legend-list" id="legend"></ul>
+          <p class="legend-foot muted">Critical batteries (&lt; 20%) are refused by trigger <code>trg_bike_battery_check</code>.</p>
+        </aside>
+      </section>
+
+      <!-- FLEET -->
+      <section class="view view-page" id="view-fleet" aria-label="Fleet table" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Fleet</h1>
+            <p class="sub" id="fleet-sub"></p>
+          </div>
+          <div class="page-tools">
+            <label class="search solid">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <input id="fleet-search" type="search" placeholder="Plate or battery serial" autocomplete="off" aria-label="Search the fleet">
+            </label>
+            <div class="seg" id="band-filter" role="group" aria-label="Show"></div>
+          </div>
+        </header>
+        <div class="table-wrap">
+          <table class="fleet" id="fleet-table">
+            <thead><tr>
+              <th tabindex="0" data-sort="plate_no">Plate</th>
+              <th tabindex="0" data-sort="coop_name">Cooperative</th>
+              <th tabindex="0" data-sort="health_pct" class="num">Battery health</th>
+              <th tabindex="0" data-sort="chemistry" class="col-opt">Chemistry</th>
+              <th tabindex="0" data-sort="mileage_km" class="num col-opt">Odometer</th>
+              <th tabindex="0" data-sort="km_since_service" class="num col-opt">Since service</th>
+              <th tabindex="0" data-sort="km_left" class="num">Next service</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="view view-page" id="view-analytics" aria-label="Analytics" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Analytics</h1>
+            <p class="sub">Battery health and maintenance across the fleet, straight from Oracle.</p>
+          </div>
+        </header>
+        <div class="an-grid">
+          <article class="panel an-scatter">
+            <header><h2>Does mileage wear the battery?</h2><p class="muted">Each dot is a bike: odometer against battery state of health.</p></header>
+            <div class="chart" id="chart-scatter"></div>
+          </article>
+          <article class="panel an-week">
+            <header><h2>Last 7 days</h2></header>
+            <dl class="figures" id="week-figures"></dl>
+          </article>
+          <article class="panel an-hist">
+            <header><h2>How healthy are the batteries?</h2><p class="muted">Bikes per 1% band of state of health.</p></header>
+            <div class="chart" id="chart-hist"></div>
+          </article>
+          <article class="panel an-coops">
+            <header><h2>Cooperatives</h2><p class="muted">From view <code>vw_coop_summary</code>.</p></header>
+            <div id="coop-table"></div>
+          </article>
+          <article class="panel an-chem">
+            <header><h2>Battery chemistry</h2><p class="muted">Bikes per chemistry, with average health.</p></header>
+            <div class="chart" id="chart-chem"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="view view-page" id="view-activity" aria-label="Activity" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Activity</h1>
+            <p class="sub">What the database recorded and what its cursor finds.</p>
+          </div>
+        </header>
+        <div class="act-grid">
+          <article class="panel act-audit">
+            <header><h2>Audit log</h2><p class="muted">Written by trigger <code>trg_bike_audit</code> on every bike change.</p></header>
+            <ol class="feed" id="audit-feed"></ol>
+          </article>
+          <article class="panel act-cursor">
+            <header class="row-between">
+              <div><h2>Overdue bikes</h2><p class="muted">Output of the cursor in <code>ebike_pkg.list_overdue</code>.</p></div>
+              <button class="btn" id="run-cursor">Run again</button>
+            </header>
+            <pre class="console" id="cursor-out" aria-live="polite" data-lenis-prevent></pre>
+          </article>
+          <article class="panel act-jobs">
+            <header><h2>Recent services</h2><p class="muted">Rows in <code>maintenance_job</code>.</p></header>
+            <ol class="feed" id="job-feed"></ol>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- BIKE DRAWER -->
+    <aside class="drawer" id="drawer" role="dialog" aria-label="Bike details" aria-hidden="true" inert>
+      <div class="drawer-inner" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="tip" id="tip" role="tooltip"></div>
+
+  <script>window.EBIKE_STATIC = true; window.EBIKE_SNAPSHOT = "2026-11-28";</script>
+  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
