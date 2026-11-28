@@ -3,7 +3,7 @@
 Live (read-only snapshot): https://e-bikerwanda.vercel.app
 Database project: https://github.com/Axello47/axel_29273_ebikeCare
 
-A Python web app on top of the real Oracle database (`ax_pdb_29273`, schema `axel_admin`). It shows the cooperative's e-bikes on a map of Kigali, lists the fleet, shows analytics and the database's own activity. The business rules stay in PL/SQL: the app only reads data and calls the package.
+A Python web app on top of the real Oracle database (`wed_29273_axel_ebikecare_db`, schema `axel_admin`). It shows the cooperative's e-bikes on a map of Kigali, lists the fleet, shows analytics and the database's own activity. The business rules stay in PL/SQL: the app only reads data and calls the package.
 
 ## What it does
 | Screen | What you see | Where PL/SQL runs |
@@ -29,7 +29,7 @@ Battery colors: 95% and above healthy, 92 to 95% watch, below 92% replace soon. 
    `set EBIKE_DB_PASSWORD=...` then `python app.py`
 4. Open http://127.0.0.1:5050
 
-Optional settings: `EBIKE_DB_DSN` (default `localhost:1521/ax_pdb_29273`), `EBIKE_DB_USER` (default `axel_admin`).
+Optional settings: `EBIKE_DB_DSN` (default `localhost:1521/wed_29273_axel_ebikecare_db`), `EBIKE_DB_USER` (default `axel_admin`).
 
 ## Data
 - Roads: OpenStreetMap via the Overpass API (`tools/fetch_roads.py`), saved in `static/data/kigali_roads.geojson`, © OpenStreetMap contributors.

@@ -3,7 +3,7 @@ import os
 
 import oracledb
 
-DSN = os.environ.get("EBIKE_DB_DSN", "localhost:1521/ax_pdb_29273")
+DSN = os.environ.get("EBIKE_DB_DSN", "localhost:1521/wed_29273_axel_ebikecare_db")
 USER = os.environ.get("EBIKE_DB_USER", "axel_admin")
 PASSWORD = os.environ.get("EBIKE_DB_PASSWORD")
 
