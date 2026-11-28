@@ -4,6 +4,7 @@
 import { BAND_COLOR, BAND_LABEL, esc, pct, reducedMotion, showTip, hideTip } from "./util.js";
 
 const ROADS_URL = "/static/data/kigali_roads.geojson";
+const PLACES_URL = "/static/data/kigali_places.geojson";
 const KIGALI = [[29.98, -2.02], [30.17, -1.88]];
 const DISTRICTS = [
   { name: "Nyarugenge", at: [30.058, -1.951] },
@@ -25,7 +26,9 @@ export function createMap({ onPick }) {
     container: "map",
     style: {
       version: 8,
+      glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
       sources: {
+        places: { type: "geojson", data: PLACES_URL },
         roads: { type: "geojson", data: ROADS_URL, attribution: "© OpenStreetMap contributors" },
         bikes: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       },
@@ -43,6 +46,34 @@ export function createMap({ onPick }) {
         { id: "road-1", type: "line", source: "roads", filter: ["==", ["get", "rank"], 1],
           layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": C.road1, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.1, 15, 2.8] } },
+        // names: neighbourhoods first, main road names from z13, small streets only when close
+        { id: "road-label-minor", type: "symbol", source: "roads", minzoom: 15.2,
+          filter: ["all", ["==", ["get", "rank"], 3], ["has", "name"]],
+          layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"],
+                    "text-size": 10.5, "symbol-spacing": 320, "text-max-angle": 30, "text-offset": [0, -0.85] },
+          paint: { "text-color": "#8a85a8", "text-halo-color": C.bg, "text-halo-width": 1.4 } },
+        { id: "road-label-major", type: "symbol", source: "roads", minzoom: 13.2,
+          filter: ["all", ["<=", ["get", "rank"], 2], ["has", "name"]],
+          layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5, 16, 12.5], "symbol-spacing": 420,
+                    "text-max-angle": 30, "text-letter-spacing": 0.02, "text-offset": [0, -0.95] },
+          paint: { "text-color": "#b3add9", "text-halo-color": C.bg, "text-halo-width": 1.6 } },
+        { id: "place-area", type: "symbol", source: "places", minzoom: 11.6,
+          filter: ["all", ["==", ["get", "kind"], "area"], ["!", ["in", ["get", "name"], ["literal", DISTRICTS.map((d) => d.name)]]]],
+          layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Medium"], "text-transform": "uppercase",
+                    "text-letter-spacing": 0.12, "text-size": ["interpolate", ["linear"], ["zoom"], 12, 9.5, 15, 12],
+                    "symbol-sort-key": ["get", "rank"] },
+          paint: { "text-color": "#9893bd", "text-halo-color": C.bg, "text-halo-width": 1.8,
+                   "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.6, 0, 12.3, 1] } },
+        { id: "landmark-dot", type: "circle", source: "places", minzoom: 12.4,
+          filter: ["==", ["get", "kind"], "landmark"],
+          paint: { "circle-radius": 2.6, "circle-color": C.accent, "circle-stroke-color": C.bg, "circle-stroke-width": 1.2 } },
+        { id: "landmark-label", type: "symbol", source: "places", minzoom: 12.4,
+          filter: ["==", ["get", "kind"], "landmark"],
+          layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Medium"], "text-size": 11,
+                    "text-anchor": "top", "text-offset": [0, 0.6], "text-max-width": 9, "text-optional": true },
+          paint: { "text-color": "#d6d1f7", "text-halo-color": C.bg, "text-halo-width": 1.6,
+                   "text-opacity": ["interpolate", ["linear"], ["zoom"], 12.4, 0, 13, 1] } },
         { id: "bike-halo", type: "circle", source: "bikes",
           paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 7, 15, 13], "circle-color": ["get", "color"],
                    "circle-opacity": 0.2, "circle-blur": 0.8 } },
