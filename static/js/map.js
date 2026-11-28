@@ -135,6 +135,7 @@ export function createMap({ onPick }) {
         }
       }
       if (now - lastPush > 60) { push(); lastPush = now; }
+      trackFollow();
     }
     requestAnimationFrame(step);
   }
@@ -167,7 +168,34 @@ export function createMap({ onPick }) {
                    e.originalEvent.clientX, e.originalEvent.clientY);
   });
   map.on("mouseleave", "bike-core", () => { map.getCanvas().style.cursor = ""; hideTip(); });
-  map.on("click", "bike-core", (e) => onPick(e.features[0].properties.id));
+  map.on("click", "bike-core", (e) => {
+    const id = e.features[0].properties.id;
+    onPick(id);
+    const b = bikes.find((x) => x.bike_id === id);
+    if (b) focus(b);
+  });
+
+  // fly in on a bike, then keep it centered while it rides; closing flies back out
+  let follow = null, home = null;
+  const pad = () => (window.innerWidth > 760 ? { top: 0, bottom: 0, left: 0, right: 420 } : { top: 0, bottom: 0, left: 0, right: 0 });
+  function focus(b) {
+    if (!home) home = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    follow = null;
+    const still = reducedMotion();
+    map.flyTo({ center: positionOf(b), zoom: Math.max(map.getZoom(), 16.2), pitch: still ? 0 : 50,
+                bearing: still ? 0 : -12, padding: pad(), duration: still ? 0 : 1800, curve: 1.5, essential: true });
+    map.once("moveend", () => { if (selected === b.bike_id) follow = b; });
+  }
+  function release() {
+    follow = null;
+    if (!home) return;
+    map.flyTo({ ...home, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: reducedMotion() ? 0 : 1400, essential: true });
+    home = null;
+  }
+  map.on("dragstart", () => { follow = null; });
+  function trackFollow() {
+    if (follow && live && movers.has(follow.bike_id) && !map.isMoving()) map.jumpTo({ center: positionOf(follow) });
+  }
 
   return {
     map,
@@ -185,12 +213,9 @@ export function createMap({ onPick }) {
     select(id) {
       selected = id ?? -1;
       map.setFilter("bike-selected", ["==", ["get", "id"], selected]);
+      if (id == null) release();
     },
-    focus(b) {
-      const [lng, lat] = positionOf(b);
-      map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 14.5), duration: reducedMotion() ? 0 : 700,
-                   padding: { right: window.innerWidth > 760 ? 420 : 0 } });
-    },
+    focus,
     resize: () => map.resize(),
   };
 }

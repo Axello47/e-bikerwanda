@@ -116,6 +116,17 @@ $("#live-toggle").addEventListener("click", (e) => {
   btn.querySelector("span").textContent = on ? "Live" : "Paused";
 });
 
+function setLegend(show) {
+  const btn = $("#legend-toggle");
+  $("#legend-panel").classList.toggle("is-hidden", !show);
+  btn.setAttribute("aria-pressed", String(show));
+  btn.title = show ? "Hide the battery health panel" : "Show the battery health panel";
+  btn.querySelector("use").setAttribute("href", show ? "#i-eye" : "#i-eye-off");
+  localStorage.setItem("legend", show ? "on" : "off");
+}
+setLegend(localStorage.getItem("legend") !== "off");
+$("#legend-toggle").addEventListener("click", (e) => setLegend(e.currentTarget.getAttribute("aria-pressed") !== "true"));
+
 $("#search").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const q = e.target.value.trim().toUpperCase();
