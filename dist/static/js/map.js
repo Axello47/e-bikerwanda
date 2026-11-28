@@ -1,7 +1,7 @@
 /* Kigali map: real OpenStreetMap roads on a dark base, bikes as status marks.
    About two thirds of the bikes ride along the nearest main road; the rest stay parked
    at the position stored in Oracle. */
-import { BAND_COLOR, BAND_LABEL, esc, pct, reducedMotion, showTip, hideTip } from "./util.js";
+import { BAND_COLOR, BAND_LABEL, esc, pct, reducedMotion, showTip, hideTip, theme } from "./util.js";
 
 const ROADS_URL = "/static/data/kigali_roads.geojson";
 const PLACES_URL = "/static/data/kigali_places.geojson";
@@ -12,14 +12,13 @@ const DISTRICTS = [
   { name: "Kicukiro", at: [30.103, -1.985] },
 ];
 
-const C = {
-  bg: "#15141c",
-  road3: "#3a3852",
-  road2: "#6f6a9e",
-  road1: "#c9c2ff",
-  glow: "#8b7ff0",
-  accent: "#c3b9ff",
+const PALETTE = {
+  dark: { bg: "#15141c", road3: "#3a3852", road2: "#6f6a9e", road1: "#c9c2ff", glow: "#8b7ff0", glowOp: 0.35, accent: "#c3b9ff",
+          minor: "#8a85a8", major: "#b3add9", area: "#9893bd", mark: "#d6d1f7" },
+  light: { bg: "#f3f2f8", road3: "#dcd9ea", road2: "#aca5d8", road1: "#6b60d2", glow: "#a79ef2", glowOp: 0.3, accent: "#4f43c9",
+           minor: "#7d7896", major: "#4f4a72", area: "#6c6790", mark: "#2c2750" },
 };
+let C = PALETTE[theme()];
 
 export function createMap({ onPick }) {
   const map = new maplibregl.Map({
@@ -42,7 +41,7 @@ export function createMap({ onPick }) {
           paint: { "line-color": C.road2, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 15, 2.4], "line-opacity": 0.85 } },
         { id: "road-1-glow", type: "line", source: "roads", filter: ["==", ["get", "rank"], 1],
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": C.glow, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 5, 15, 12], "line-blur": 6, "line-opacity": 0.35 } },
+          paint: { "line-color": C.glow, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 5, 15, 12], "line-blur": 6, "line-opacity": C.glowOp } },
         { id: "road-1", type: "line", source: "roads", filter: ["==", ["get", "rank"], 1],
           layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": C.road1, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.1, 15, 2.8] } },
@@ -51,19 +50,19 @@ export function createMap({ onPick }) {
           filter: ["all", ["==", ["get", "rank"], 3], ["has", "name"]],
           layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"],
                     "text-size": 10.5, "symbol-spacing": 320, "text-max-angle": 30, "text-offset": [0, -0.85] },
-          paint: { "text-color": "#8a85a8", "text-halo-color": C.bg, "text-halo-width": 1.4 } },
+          paint: { "text-color": C.minor, "text-halo-color": C.bg, "text-halo-width": 1.4 } },
         { id: "road-label-major", type: "symbol", source: "roads", minzoom: 13.2,
           filter: ["all", ["<=", ["get", "rank"], 2], ["has", "name"]],
           layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"],
                     "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5, 16, 12.5], "symbol-spacing": 420,
                     "text-max-angle": 30, "text-letter-spacing": 0.02, "text-offset": [0, -0.95] },
-          paint: { "text-color": "#b3add9", "text-halo-color": C.bg, "text-halo-width": 1.6 } },
+          paint: { "text-color": C.major, "text-halo-color": C.bg, "text-halo-width": 1.6 } },
         { id: "place-area", type: "symbol", source: "places", minzoom: 11.6,
           filter: ["all", ["==", ["get", "kind"], "area"], ["!", ["in", ["get", "name"], ["literal", DISTRICTS.map((d) => d.name)]]]],
           layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Medium"], "text-transform": "uppercase",
                     "text-letter-spacing": 0.12, "text-size": ["interpolate", ["linear"], ["zoom"], 12, 9.5, 15, 12],
                     "symbol-sort-key": ["get", "rank"] },
-          paint: { "text-color": "#9893bd", "text-halo-color": C.bg, "text-halo-width": 1.8,
+          paint: { "text-color": C.area, "text-halo-color": C.bg, "text-halo-width": 1.8,
                    "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.6, 0, 12.3, 1] } },
         { id: "landmark-dot", type: "circle", source: "places", minzoom: 12.4,
           filter: ["==", ["get", "kind"], "landmark"],
@@ -72,7 +71,7 @@ export function createMap({ onPick }) {
           filter: ["==", ["get", "kind"], "landmark"],
           layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Medium"], "text-size": 11,
                     "text-anchor": "top", "text-offset": [0, 0.6], "text-max-width": 9, "text-optional": true },
-          paint: { "text-color": "#d6d1f7", "text-halo-color": C.bg, "text-halo-width": 1.6,
+          paint: { "text-color": C.mark, "text-halo-color": C.bg, "text-halo-width": 1.6,
                    "text-opacity": ["interpolate", ["linear"], ["zoom"], 12.4, 0, 13, 1] } },
         { id: "bike-halo", type: "circle", source: "bikes",
           paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 7, 15, 13], "circle-color": ["get", "color"],
@@ -247,6 +246,27 @@ export function createMap({ onPick }) {
       if (id == null) release();
     },
     focus,
+    setTheme(name) {
+      C = PALETTE[name];
+      const set = (id, prop, v) => map.getLayer(id) && map.setPaintProperty(id, prop, v);
+      set("bg", "background-color", C.bg);
+      set("road-3", "line-color", C.road3);
+      set("road-2", "line-color", C.road2);
+      set("road-1", "line-color", C.road1);
+      set("road-1-glow", "line-color", C.glow);
+      set("road-1-glow", "line-opacity", C.glowOp);
+      for (const [id, c] of [["road-label-minor", C.minor], ["road-label-major", C.major], ["place-area", C.area], ["landmark-label", C.mark]]) {
+        set(id, "text-color", c);
+        set(id, "text-halo-color", C.bg);
+      }
+      set("landmark-dot", "circle-color", C.accent);
+      set("landmark-dot", "circle-stroke-color", C.bg);
+      set("bike-ring", "circle-stroke-color", BAND_COLOR.replace);
+      set("bike-core", "circle-color", ["case", ["==", ["get", "band"], "watch"], C.bg, ["get", "color"]]);
+      set("bike-core", "circle-stroke-color", ["case", ["==", ["get", "band"], "watch"], BAND_COLOR.watch, C.bg]);
+      set("bike-selected", "circle-stroke-color", C.accent);
+      push();
+    },
     resize: () => map.resize(),
   };
 }

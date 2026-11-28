@@ -11,7 +11,20 @@ export const km = (v) => (v == null ? "—" : `${num(v)} km`);
 export const pct = (v) => (v == null ? "—" : `${Number(v).toFixed(1)}%`);
 
 export const BAND_LABEL = { good: "Healthy", watch: "Watch", replace: "Replace soon", none: "No battery" };
-export const BAND_COLOR = { good: "#5bd58a", watch: "#f0b44c", replace: "#f06459", none: "#8b8aa0" };
+// chart and map inks per theme; BAND_COLOR and INK are filled in place so imports stay live
+const PALETTES = {
+  dark: { good: "#5bd58a", watch: "#f0b44c", replace: "#f06459", none: "#8b8aa0", panel: "#1f1e2a", neutral: "#8f8ab3" },
+  light: { good: "#1e9e57", watch: "#c98a12", replace: "#d8473b", none: "#8b8aa0", panel: "#ffffff", neutral: "#7a72b8" },
+};
+export const theme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+export const BAND_COLOR = {};
+export const INK = {};
+export function applyPalette() {
+  const p = PALETTES[theme()];
+  Object.assign(BAND_COLOR, { good: p.good, watch: p.watch, replace: p.replace, none: p.none });
+  Object.assign(INK, p);
+}
+applyPalette();
 
 export const STATIC = Boolean(window.EBIKE_STATIC);
 let detailCache = null;

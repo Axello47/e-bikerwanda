@@ -1,9 +1,8 @@
 /* Hand-built SVG charts. Status colors carry battery band (with shape + legend, never color alone);
    single-series charts use one neutral ink. Every mark has a hover tooltip. */
-import { BAND_COLOR, BAND_LABEL, esc, num, pct, showTip, hideTip } from "./util.js";
+import { BAND_COLOR, BAND_LABEL, INK, esc, num, pct, showTip, hideTip } from "./util.js";
 
 const NS = "http://www.w3.org/2000/svg";
-const NEUTRAL = "#8f8ab3";
 
 function svg(w, h) {
   const s = document.createElementNS(NS, "svg");
@@ -69,8 +68,8 @@ export function scatter(host, points, bands) {
   for (const p of points) {
     const g = el("g", {}, dots);
     const cx = X(p.mileage_km), cy = Y(p.health_pct);
-    if (p.band === "watch") el("circle", { cx, cy, r: 4, fill: "#15141c", stroke: BAND_COLOR.watch, "stroke-width": 1.8 }, g);
-    else el("circle", { cx, cy, r: 4.2, fill: BAND_COLOR[p.band], stroke: "#1f1e2a", "stroke-width": 1.5 }, g);
+    if (p.band === "watch") el("circle", { cx, cy, r: 4, fill: INK.panel, stroke: BAND_COLOR.watch, "stroke-width": 1.8 }, g);
+    else el("circle", { cx, cy, r: 4.2, fill: BAND_COLOR[p.band], stroke: INK.panel, "stroke-width": 1.5 }, g);
     if (p.band === "replace") el("circle", { cx, cy, r: 7.5, fill: "none", stroke: BAND_COLOR.replace, "stroke-width": 1.2, "stroke-opacity": 0.8 }, g);
     const hit = el("circle", { cx, cy, r: 9, class: "hit" }, g);
     hover(hit, `Bike ${p.bike_id}<br>${num(p.mileage_km)} km · battery ${pct(p.health_pct)}<br>${num(p.cycles)} cycles · ${BAND_LABEL[p.band]}`);
@@ -95,7 +94,7 @@ export function histogram(host, points, bands) {
   const s = svg(W, H);
   const defs = el("defs", {}, s);
   const pat = el("pattern", { id: "hatch-replace", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-  el("rect", { width: 6, height: 6, fill: "rgba(240,100,89,0.25)" }, pat);
+  el("rect", { width: 6, height: 6, fill: BAND_COLOR.replace, "fill-opacity": 0.22 }, pat);
   el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: BAND_COLOR.replace, "stroke-width": 2.5 }, pat);
   const axis = el("g", { class: "axis" }, s);
   for (const t of ticks(0, max, 4)) { el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }, axis); text(axis, m.l - 8, Y(t) + 4, t, "", "end"); }
@@ -106,7 +105,7 @@ export function histogram(host, points, bands) {
     if (b.n) {
       const r = Math.min(4, w / 2, h);
       const d = `M${x},${H - m.b}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${H - m.b}Z`;
-      if (band === "watch") el("path", { d, fill: "rgba(240,180,76,0.18)", stroke: BAND_COLOR.watch, "stroke-width": 1.6 }, s);
+      if (band === "watch") el("path", { d, fill: BAND_COLOR.watch, "fill-opacity": 0.18, stroke: BAND_COLOR.watch, "stroke-width": 1.6 }, s);
       else if (band === "replace") el("path", { d, fill: "url(#hatch-replace)", stroke: BAND_COLOR.replace, "stroke-width": 1.6 }, s);
       else el("path", { d, fill: BAND_COLOR.good }, s);
     }
@@ -130,7 +129,7 @@ export function chemistry(host, rows) {
     const y = i * rowH + 8, bh = 18;
     const w = ((W - labelW - valueW) * r.total) / max;
     text(s, 0, y + 13, r.chemistry, "lbl-strong");
-    el("rect", { x: labelW, y, width: Math.max(4, w), height: bh, rx: 4, fill: NEUTRAL }, s);
+    el("rect", { x: labelW, y, width: Math.max(4, w), height: bh, rx: 4, fill: INK.neutral }, s);
     text(s, labelW + w + 10, y + 13, `${r.total} bikes · avg health ${pct(r.avg_health)}`, "lbl");
     const hit = el("rect", { x: 0, y: y - 8, width: W, height: rowH, class: "hit" }, s);
     hover(hit, `<b>${esc(r.chemistry)}</b><br>${r.total} bikes<br>Average health ${pct(r.avg_health)}`);

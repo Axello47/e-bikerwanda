@@ -47,6 +47,42 @@
   background: var(--bg);
 }
 
+/* day mode: same violet family, cooler paper, deeper status inks so marks hold up on white */
+:root[data-theme="light"] {
+  --bg:        oklch(0.975 0.004 270);
+  --surface:   oklch(1 0 0);
+  --surface-2: oklch(0.955 0.006 270);
+  --surface-3: oklch(0.92 0.009 270);
+  --line:      oklch(0.84 0.012 270);
+  --line-soft: oklch(0.90 0.009 270);
+  --ink:       oklch(0.22 0.02 270);
+  --ink-2:     oklch(0.38 0.02 270);
+  --ink-3:     oklch(0.50 0.018 270);
+  --accent:    oklch(0.52 0.16 270);
+  --accent-ink: oklch(0.45 0.16 270);
+  --accent-bg: oklch(0.52 0.16 270 / 0.11);
+  --good:    #1e9e57;
+  --watch:   #c98a12;
+  --replace: #d8473b;
+  --glass-bg: oklch(1 0 0 / 0.7);
+  --glass-line: oklch(0.3 0.02 270 / 0.1);
+  color-scheme: light;
+}
+:root[data-theme="light"] .glass { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 12px 36px oklch(0.3 0.04 270 / 0.14); }
+:root[data-theme="light"] .nav-pill { box-shadow: none; }
+:root[data-theme="light"] .maplibregl-ctrl-attrib { background: oklch(1 0 0 / 0.75) !important; }
+:root[data-theme="light"] .btn.primary { color: #fff; }
+:root[data-theme="light"] .legend-list li button:hover { background: oklch(0.3 0.02 270 / 0.05); }
+:root[data-theme="light"] .legend-list li button[data-overdue] { border-color: oklch(0.3 0.02 270 / 0.2); }
+:root[data-theme="light"] .district { color: oklch(0.35 0.04 270 / 0.8); }
+:root[data-theme="light"] .console { background: oklch(0.965 0.005 270); }
+:root[data-theme="light"] .drawer { box-shadow: -24px 0 60px oklch(0.3 0.04 270 / 0.14); }
+:root[data-theme="light"] .form-msg.err { color: oklch(0.45 0.16 25); }
+:root[data-theme="light"] .form-msg.ok { color: oklch(0.42 0.12 150); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* the switch itself cross-fades every surface instead of snapping */
+:root.theme-anim, :root.theme-anim * { transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out), border-color 420ms var(--ease-out), fill 420ms var(--ease-out) !important; }
+
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; -webkit-font-smoothing: antialiased; }
@@ -101,7 +137,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-btn, .btn, .btn-icon, .close, .seg button { -webkit-tap-highlight-color: transparent; }
 .nav-btn:active, .btn:active, .btn-icon:active, .close:active { transform: scale(0.96); transition: transform 90ms ease-out; }
 .nav-btn[aria-current="page"] .ico { color: var(--accent-ink); }
-.motion-btn { margin-top: auto; }
+.theme-btn { margin-top: auto; }
 .motion-btn[aria-pressed="true"] .ico { color: var(--accent-ink); }
 .motion-btn[aria-pressed="false"] { opacity: 0.7; }
 .motion-btn + .rail-foot { margin-top: 10px; }
@@ -382,6 +418,7 @@ table.fleet tbody tr.selected { background: var(--accent-bg); }
   .shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
   .rail { grid-row: 2; flex-direction: row; justify-content: space-around; padding: 6px; border-right: 0; border-top: 1px solid var(--line-soft); }
   .brand, .rail-foot, .motion-btn { display: none; }
+  .theme-btn { margin-top: 0; }
   .nav-btn { width: auto; flex: 1; }
   .stage { grid-row: 1; }
   .toolbar { left: 10px; right: 10px; top: 10px; padding: 10px 12px; gap: 10px; }

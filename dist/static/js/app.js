@@ -1,4 +1,4 @@
-import { $, $$, api, esc, num, km, pct, toast, BAND_LABEL, STATIC, reducedMotion } from "./util.js";
+import { $, $$, api, esc, num, km, pct, toast, BAND_LABEL, STATIC, reducedMotion, theme, applyPalette } from "./util.js";
 import { createMap } from "./map.js";
 import * as charts from "./charts.js";
 import * as motion from "./motion.js";
@@ -450,6 +450,44 @@ motionBtn.addEventListener("click", () => {
   localStorage.setItem("motion", reducedMotion() ? "on" : "off");
   location.reload();
 });
+
+/* light / dark: the new theme grows out of the button as a circle */
+const themeBtn = $("#theme-toggle");
+function paintThemeBtn() {
+  const light = theme() === "light";
+  themeBtn.setAttribute("aria-pressed", String(light));
+  themeBtn.querySelector("use").setAttribute("href", light ? "#i-moon" : "#i-sun");
+  themeBtn.querySelector("span").textContent = light ? "Dark" : "Light";
+  themeBtn.title = light ? "Switch to dark mode" : "Switch to light mode";
+}
+async function applyTheme(next) {
+  if (next === "light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  localStorage.setItem("theme", next);
+  applyPalette();
+  paintThemeBtn();
+  fleetMap.setTheme(next);
+  if (state.view === "analytics" && summary) renderAnalytics();
+  await new Promise((r) => { fleetMap.map.once("render", r); setTimeout(r, 250); });
+}
+themeBtn.addEventListener("click", () => {
+  const next = theme() === "light" ? "dark" : "light";
+  if (!document.startViewTransition || reducedMotion()) {
+    document.documentElement.classList.add("theme-anim");
+    applyTheme(next);
+    setTimeout(() => document.documentElement.classList.remove("theme-anim"), 450);
+    return;
+  }
+  const r = themeBtn.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => applyTheme(next)).ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 750, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" });
+  });
+});
+paintThemeBtn();
 
 function afterDataChange() {
   summary = null;
