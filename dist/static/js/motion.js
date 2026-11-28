@@ -1,7 +1,7 @@
 /* page transitions (gsap) and smooth scroll (lenis) */
+import { reducedMotion as reduce } from "./util.js";
 const gsap = window.gsap;
 const Lenis = window.Lenis;
-const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ORDER = ["map", "fleet", "analytics", "activity"];
 const on = () => Boolean(gsap) && !reduce();
 

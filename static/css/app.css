@@ -101,6 +101,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-btn, .btn, .btn-icon, .close, .seg button { -webkit-tap-highlight-color: transparent; }
 .nav-btn:active, .btn:active, .btn-icon:active, .close:active { transform: scale(0.96); transition: transform 90ms ease-out; }
 .nav-btn[aria-current="page"] .ico { color: var(--accent-ink); }
+.motion-btn { margin-top: auto; }
+.motion-btn[aria-pressed="true"] .ico { color: var(--accent-ink); }
+.motion-btn[aria-pressed="false"] { opacity: 0.7; }
+.motion-btn + .rail-foot { margin-top: 10px; }
 .rail-foot {
   margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
   font-size: 0.74rem; color: var(--ink-3); text-align: center;
@@ -372,7 +376,7 @@ table.fleet tbody tr.selected { background: var(--accent-bg); }
   :root { --drawer-w: 100vw; }
   .shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
   .rail { grid-row: 2; flex-direction: row; justify-content: space-around; padding: 6px; border-right: 0; border-top: 1px solid var(--line-soft); }
-  .brand, .rail-foot { display: none; }
+  .brand, .rail-foot, .motion-btn { display: none; }
   .nav-btn { width: auto; flex: 1; }
   .stage { grid-row: 1; }
   .toolbar { left: 10px; right: 10px; top: 10px; padding: 10px 12px; gap: 10px; }
@@ -398,9 +402,8 @@ table.fleet tbody tr.selected { background: var(--accent-bg); }
   table.fleet th:nth-child(2), table.fleet td:nth-child(2) { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
-}
+/* set from JS: follows the OS setting unless the Motion switch overrides it */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 1ms !important; animation: none !important; }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

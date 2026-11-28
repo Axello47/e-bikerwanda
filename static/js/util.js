@@ -72,4 +72,9 @@ export function showTip(html, x, y) {
 }
 export const hideTip = () => $("#tip").classList.remove("show");
 
-export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// the OS setting decides unless the user flipped the Motion switch in the rail
+export const reducedMotion = () => {
+  const pick = localStorage.getItem("motion");
+  if (pick) return pick === "off";
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+};

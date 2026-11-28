@@ -1,4 +1,4 @@
-import { $, $$, api, esc, num, km, pct, toast, BAND_LABEL, STATIC } from "./util.js";
+import { $, $$, api, esc, num, km, pct, toast, BAND_LABEL, STATIC, reducedMotion } from "./util.js";
 import { createMap } from "./map.js";
 import * as charts from "./charts.js";
 import * as motion from "./motion.js";
@@ -427,8 +427,17 @@ function show(view) {
 }
 addEventListener("resize", () => motion.movePill($('.nav-btn[aria-current="page"]'), true));
 $(".rail").addEventListener("click", (e) => {
-  const b = e.target.closest(".nav-btn");
+  const b = e.target.closest(".nav-btn[data-view]");
   if (b) show(b.dataset.view);
+});
+
+document.documentElement.classList.toggle("reduce-motion", reducedMotion());
+const motionBtn = $("#motion-toggle");
+motionBtn.setAttribute("aria-pressed", String(!reducedMotion()));
+motionBtn.title = reducedMotion() ? "Animations are off. Turn them on" : "Turn animations off";
+motionBtn.addEventListener("click", () => {
+  localStorage.setItem("motion", reducedMotion() ? "on" : "off");
+  location.reload();
 });
 
 function afterDataChange() {
